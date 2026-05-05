@@ -1,6 +1,6 @@
 # Architecture
 
-> [中文](Architecture.zh)
+> [中文](https://github.com/agenvoy/Agenvoy/wiki/架構)
 
 A high-level view of how Agenvoy fits together. For per-module diagrams, sequence flows, and the tool-dispatch state machine, jump into the topic-specific pages linked at the bottom of this page.
 
@@ -88,10 +88,10 @@ graph TB
 
 | Topic | Page |
 |---|---|
-| Iteration loop, three-pass dispatch in detail | [Core Concepts](Core-Concepts) |
-| Provider routing and planner | [Providers](Providers) |
-| Tool registry, extension paths | [Tools](Tools) |
-| Memory tiers and semantic search | [Memory System](Memory-System) |
-| Sandbox policy, permission modes | [Security and Sandbox](Security-and-Sandbox) |
-| MCP transports, lifecycle | [MCP Integration](MCP-Integration) |
+| Iteration loop, three-pass dispatch in detail | [Core Concepts](https://github.com/agenvoy/Agenvoy/wiki/Core-Concepts) |
+| Provider routing and planner | [Providers](https://github.com/agenvoy/Agenvoy/wiki/Providers) |
+| Tool registry, extension paths | [Tools](https://github.com/agenvoy/Agenvoy/wiki/Tools) |
+| Memory tiers and semantic search | [Memory System](https://github.com/agenvoy/Agenvoy/wiki/Memory-System) |
+| Sandbox policy, permission modes | [Security and Sandbox](https://github.com/agenvoy/Agenvoy/wiki/Security-and-Sandbox) |
+| MCP transports, lifecycle | [MCP Integration](https://github.com/agenvoy/Agenvoy/wiki/MCP-Integration) |
 | Source of truth for architecture rules and constraints | [CLAUDE.md](https://github.com/pardnchiu/agenvoy/blob/master/CLAUDE.md) |
