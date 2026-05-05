@@ -22,14 +22,14 @@
 
 | English | 中文 |
 |---|---|
-| [Getting Started](https://github.com/agenvoy/Agenvoy/wiki/Getting-Started) | [新手入門](https://github.com/agenvoy/Agenvoy/wiki/Getting-Started.zh) |
-| [Architecture](https://github.com/agenvoy/Agenvoy/wiki/Architecture) | [架構](https://github.com/agenvoy/Agenvoy/wiki/Architecture.zh) |
-| [Core Concepts](https://github.com/agenvoy/Agenvoy/wiki/Core-Concepts) | [核心概念](https://github.com/agenvoy/Agenvoy/wiki/Core-Concepts.zh) |
-| [Providers](https://github.com/agenvoy/Agenvoy/wiki/Providers) | [Provider 設定](https://github.com/agenvoy/Agenvoy/wiki/Providers.zh) |
-| [Tools](https://github.com/agenvoy/Agenvoy/wiki/Tools) | [工具系統](https://github.com/agenvoy/Agenvoy/wiki/Tools.zh) |
-| [Memory System](https://github.com/agenvoy/Agenvoy/wiki/Memory-System) | [記憶系統](https://github.com/agenvoy/Agenvoy/wiki/Memory-System.zh) |
-| [Skill System](https://github.com/agenvoy/Agenvoy/wiki/Skill-System) | [Skill 系統](https://github.com/agenvoy/Agenvoy/wiki/Skill-System.zh) |
-| [MCP Integration](https://github.com/agenvoy/Agenvoy/wiki/MCP-Integration) | [MCP 整合](https://github.com/agenvoy/Agenvoy/wiki/MCP-Integration.zh) |
-| [Security and Sandbox](https://github.com/agenvoy/Agenvoy/wiki/Security-and-Sandbox) | [安全與沙箱](https://github.com/agenvoy/Agenvoy/wiki/Security-and-Sandbox.zh) |
-| [CLI Reference](https://github.com/agenvoy/Agenvoy/wiki/CLI-Reference) | [命令列參考](https://github.com/agenvoy/Agenvoy/wiki/CLI-Reference.zh) |
-| [Configuration](https://github.com/agenvoy/Agenvoy/wiki/Configuration) | [設定檔](https://github.com/agenvoy/Agenvoy/wiki/Configuration.zh) |
+| [Getting Started](https://github.com/agenvoy/Agenvoy/wiki/Getting-Started) | [新手入門](https://github.com/agenvoy/Agenvoy/wiki/新手入門) |
+| [Architecture](https://github.com/agenvoy/Agenvoy/wiki/Architecture) | [架構](https://github.com/agenvoy/Agenvoy/wiki/架構) |
+| [Core Concepts](https://github.com/agenvoy/Agenvoy/wiki/Core-Concepts) | [核心概念](https://github.com/agenvoy/Agenvoy/wiki/核心概念) |
+| [Providers](https://github.com/agenvoy/Agenvoy/wiki/Providers) | [Provider 設定](https://github.com/agenvoy/Agenvoy/wiki/Provider-設定) |
+| [Tools](https://github.com/agenvoy/Agenvoy/wiki/Tools) | [工具系統](https://github.com/agenvoy/Agenvoy/wiki/工具系統) |
+| [Memory System](https://github.com/agenvoy/Agenvoy/wiki/Memory-System) | [記憶系統](https://github.com/agenvoy/Agenvoy/wiki/記憶系統) |
+| [Skill System](https://github.com/agenvoy/Agenvoy/wiki/Skill-System) | [Skill 系統](https://github.com/agenvoy/Agenvoy/wiki/Skill-系統) |
+| [MCP Integration](https://github.com/agenvoy/Agenvoy/wiki/MCP-Integration) | [MCP 整合](https://github.com/agenvoy/Agenvoy/wiki/MCP-整合) |
+| [Security and Sandbox](https://github.com/agenvoy/Agenvoy/wiki/Security-and-Sandbox) | [安全與沙箱](https://github.com/agenvoy/Agenvoy/wiki/安全與沙箱) |
+| [CLI Reference](https://github.com/agenvoy/Agenvoy/wiki/CLI-Reference) | [命令列參考](https://github.com/agenvoy/Agenvoy/wiki/命令列參考) |
+| [Configuration](https://github.com/agenvoy/Agenvoy/wiki/Configuration) | [設定檔](https://github.com/agenvoy/Agenvoy/wiki/設定檔) |
