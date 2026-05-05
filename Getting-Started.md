@@ -1,6 +1,6 @@
 # Getting Started
 
-> [中文](Getting-Started.zh)
+> [中文](https://github.com/agenvoy/Agenvoy/wiki/新手入門)
 
 ## Prerequisites
 
@@ -55,7 +55,7 @@ make run "use playwright to open example.com and screenshot"
 
 ## Next steps
 
-- [Core Concepts](Core-Concepts) — how sessions, agents, and the iteration loop fit together
-- [Providers](Providers) — supported LLM backends
-- [MCP Integration](MCP-Integration) — plug in external tool servers
-- [CLI Reference](CLI-Reference) — full command list
+- [Core Concepts](https://github.com/agenvoy/Agenvoy/wiki/Core-Concepts) — how sessions, agents, and the iteration loop fit together
+- [Providers](https://github.com/agenvoy/Agenvoy/wiki/Providers) — supported LLM backends
+- [MCP Integration](https://github.com/agenvoy/Agenvoy/wiki/MCP-Integration) — plug in external tool servers
+- [CLI Reference](https://github.com/agenvoy/Agenvoy/wiki/CLI-Reference) — full command list
