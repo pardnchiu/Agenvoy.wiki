@@ -10,11 +10,14 @@
 ├── usage.json                        Token usage tracker
 ├── runtime.uid                       Server-mode singleton lock
 ├── mcp.json                          Global MCP servers
+├── scheduler/
+│   ├── tasks.json                    One-shot scheduled tasks
+│   └── crons.json                    Recurring cron tasks
 └── sessions/
     └── <sid>/
         ├── bot.md                    Agent persona (frontmatter + body)
         ├── status.json               Active task list / state
-        ├── action.log                Tool call audit trail (1 MB rotate)
+        ├── action.log                Tool call audit trail (1 MB rotate, 768 KB target)
         └── mcp.json                  Session-scoped MCP servers
 ```
 
@@ -31,8 +34,7 @@ configs/
 │   │   ├── codex.json
 │   │   ├── gemini.json
 │   │   ├── copilot.json
-│   │   ├── nvidia.json
-│   │   └── compat.json
+│   │   └── nvidia.json
 │   ├── denied_map.json               Sandbox denied paths
 │   ├── exclude_list.json             Listing/walking exclude paths
 │   └── white_list.json               Allowed paths
@@ -44,6 +46,8 @@ configs/
     ├── summary_context.md            Summary context injection
     └── discord_system_prompt.md      Discord interface system prompt
 ```
+
+`compat` provider entries live alongside the static catalogs once added through `agen model add`.
 
 ## Environment variables
 
@@ -77,7 +81,7 @@ name: <session display name>     # used by :name routing and invoke_subagent nam
 
 The body is rendered into the system prompt's `## Bot Persona` block on every turn. Frontmatter `name` defaults to the session id when not set.
 
-`agen new <name>` writes both the session directory and a bot.md whose `name` equals `<name>`. `agen switch <name>` looks up sessions by their bot.md `name` (frontmatter only, no fallback to sid).
+`agen session new <name>` writes both the session directory and a bot.md whose `name` equals `<name>`. `agen session switch <name>` looks up sessions by their bot.md `name` (frontmatter only, no fallback to sid).
 
 ## Permission mode
 
@@ -106,5 +110,6 @@ Some intentional non-locations:
 
 - **Provider API keys** — Never in `config.json`; always in keychain
 - **MCP credentials** — Use `${VAR}` placeholders in `mcp.json` and put the actual values in env vars (or keychain via your shell init)
+- **Secrets captured by `store_secret`** — Land in keychain only; never in LLM context, history, action.log, or tool args
 - **Session history** — In ToriiDB, never in per-session JSON files (this changed in ToriiDB v0.5.0 migration)
 - **Tool call results** — Cached in-memory only; not persisted across restarts (except via error_memory and conversation_history)
