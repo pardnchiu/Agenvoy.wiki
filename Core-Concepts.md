@@ -12,20 +12,22 @@ Storage path: `~/.config/agenvoy/sessions/<sid>/`
 |---|---|
 | `bot.md` | Agent persona definition (YAML frontmatter + markdown body) |
 | `status.json` | Current execution state and active task list |
-| `action.log` | Tool call audit log; rotates at 1 MB |
+| `action.log` | Tool call audit log; rotates at 1 MB (truncates to 768 KB) |
 | `mcp.json` | Session-scoped MCP server configuration |
 
-History, summaries, and config flags live in ToriiDB (`DBSessionHist`, `DBSessionSummary`, `DBConfig`) rather than per-file JSON.
+History, summaries, and config flags live in ToriiDB (`DBSessionHist`, `DBSessionSummary`, `DBConfig`) rather than per-session JSON.
 
 ### Session prefixes and lifetime
 
 | Prefix | Lifetime |
 |---|---|
-| `cli-*` | Permanent (created by `agen new` / `make cli`) |
+| `cli-*` | Permanent (created by `agen session new` / `make cli`) |
 | `http-*` | Permanent (created by `POST /v1/send` with `persist=true`) |
 | `dc-*` | Permanent (Discord channels) |
 | `temp-*` | Reaped after 1 h idle (default for `POST /v1/send`) |
 | `temp-sub-*` | Reaped after 1 h idle (subagent default) |
+
+`runApp` startup runs `CleanupSessions()` against the `temp-*` whitelist only — `cli-*`, `http-*`, and `dc-*` are never auto-reaped.
 
 ## bot.md — Agent Persona
 
@@ -40,7 +42,7 @@ You are an expert mobile application architect specializing in
 SwiftUI, Jetpack Compose, and React Native...
 ```
 
-The frontmatter `name` doubles as a lookup key (`GetSessionIDByName`); the body is rendered into the system prompt's `## Bot Persona` block on each turn. `agen config` opens the current session's bot.md in `$EDITOR`.
+The frontmatter `name` doubles as a lookup key (`GetSessionIDByName`); the body is rendered into the system prompt's `## Bot Persona` block on each turn. `agen session config` opens the current session's bot.md in `$EDITOR`.
 
 ## Agent routing
 
@@ -54,9 +56,9 @@ Three ways decide which agent handles a task:
 :mobile-builder build me a SwiftUI login screen
 ```
 
-Resolution order: `:bot` → `MatchExternal` (`/claude` etc.) → `MatchSkillCall` (`/skill-name`) → `Execute`.
+Resolution order in `exec.Run`: `:bot` → `MatchExternal` (`/claude` etc.) → `MatchSkillCall` (`/skill-name`) → `Execute`. The `:name` override is parsed only in `exec.Run` (CLI/TUI); HTTP `POST /v1/send` and Discord do not interpret the prefix.
 
-**3. `invoke_subagent` tool** — An agent calls another agent in-process during execution (no HTTP), inheriting `AllowAll` and `WorkDir` from the parent ctx.
+**3. `invoke_subagent` tool** — An agent calls another agent in-process (no HTTP) during execution, inheriting `AllowAll` and `WorkDir` from the parent ctx. The forced-exclude set is `{invoke_subagent, invoke_external_agent, cross_review_with_external_agents, review_result}`; `ask_user` is **not** excluded — subagents can ask the user via the shared pending registry.
 
 ## Iteration loop
 
@@ -68,6 +70,8 @@ Each request runs the main loop in `exec.Execute()` for up to **128 iterations**
 4. Dispatch the tool calls through `toolCall.go` (three-pass concurrency, see below)
 5. Append results to `ToolHistories`
 6. Stop when no `tool_calls` remain or the iteration limit is hit
+
+There is **no inter-round delay** — rate-limit protection comes from provider round-trip latency, the same-error circuit breaker, and per-tool internal limiters (e.g., `search_web` 2 s gap, `api_*` per-name 1 s gap).
 
 ## Three-pass tool concurrency
 
@@ -83,9 +87,9 @@ Concurrent-tagged tools: `fetch_page`, `invoke_subagent`, `calculator`, `send_ht
 
 ## Pending registry
 
-The `internal/pending` package is a global confirm/ask registry shared by the main agent and any in-process subagents. Producers (`toolCall` confirm, `ask_user` handler) call `Ask(ctx, req)` and block on a per-entry buffered=1 reply channel; the CLI/TUI consumer drains entries via `PickNext()` and writes back through `Resolve(id, reply)`. ctx cancellation removes the entry so a stale producer never wastes a human interaction.
+The `internal/pending` package is a global confirm/ask registry shared by the main agent and any in-process subagents. Producers (`toolCall` confirm, `ask_user` handler, `store_secret` handler) call `Ask(ctx, req)` and block on a per-entry buffered=1 reply channel; the CLI consumer (`cli.RunPendingConsumer`) drains entries via `PickNext()` and writes back through `Resolve(id, reply)`. ctx cancellation removes the entry so a stale producer never wastes a human interaction.
 
-`pending.Active atomic.Bool` gates whether the registry is in use. When no consumer is running (e.g., REST-only mode), tool confirms fall back through their non-interactive paths.
+`pending.Active atomic.Bool` gates whether the registry is in use. When no consumer is running (e.g., `runApp` TUI mode currently — popup consumer pending), tool confirms fall back through their non-interactive paths.
 
 ## Circuit breaker
 
@@ -113,3 +117,12 @@ The gate is enforced by the system prompt, not by hardcoded Go-side filters — 
 ## Per-session concurrency
 
 `MAX_SESSION_TASKS` (default `3`, hard cap `10`) limits how many concurrent `Execute()` calls a single session can run. Excess callers wait via `EnterConcurrent(sid)` and only appear in `status.json` once a slot is free.
+
+## Cross-turn workdir reset
+
+Each new user message rebuilds the `Executor` and resets `data.WorkDir` to the process cwd via `os.Getwd()` — `cd`-mutated workdir does **not** persist across turns. Two guardrails prevent the LLM from inferring stale workdir from history:
+
+- **L1 (system prompt)** — `Work directory: {{.WorkPath}}` line plus an explicit reminder that prior `cd` text is from older turns
+- **L2 (per-message)** — Every user message is wrapped with `---\n當前時間: ...\n工作目錄: <data.WorkDir>\n---\n<input>`; the workDir line is the strongest anchor and overrides any history recency bias
+
+The TUI strips the wrapper visually via `stripUserMetaHeader`; the LLM still receives it verbatim.
