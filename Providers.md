@@ -10,34 +10,31 @@ Agenvoy supports seven LLM providers behind a unified `Agent.Send()` interface.
 |---|---|---|
 | Anthropic Claude | `claude` | Messages API; parallel tool use enabled by default |
 | OpenAI | `openai` | Chat Completions / Responses API |
-| OpenAI Codex | `codex` | OAuth login (uses your ChatGPT / Codex account, no API key); SSE streaming; auto prompt-cache key (sha256 over instructions) |
+| OpenAI Codex | `codex` | OAuth login (uses your ChatGPT / Codex account, no API key); SSE streaming; auto prompt-cache key (`sha256(instructions)`) |
 | Google Gemini | `gemini` | gemini-2.x / 3.x families |
 | GitHub Copilot | `copilot` | Requires GitHub OAuth (one-shot login flow) |
 | Nvidia NIM | `nvidia` | Llama, Mistral, and other open-weight hosted models |
 | Compat | `compat` | Any custom OpenAI-compatible endpoint |
 
-> **Note on the `providors/` directory** — the spelling is intentional convention; do not "fix" it. Provider JSON definitions live under `configs/jsons/providors/`.
+> **On the `providors/` spelling** — intentional convention; do not "fix" it. Provider JSON catalogs live under `configs/jsons/providors/`. Six static files ship today (`claude.json`, `openai.json`, `codex.json`, `gemini.json`, `copilot.json`, `nvidia.json`); `compat` is constructed at runtime from user-supplied endpoints.
 
 ## Provider configuration
 
 ```bash
-agen add        # Interactive provider/model add
-agen remove     # Interactive provider/model remove
-agen list       # List registered models
+agen model add          # Interactive provider/model add
+agen model remove       # Interactive provider/model remove
+agen model list         # List registered models
+agen model planner      # Choose the planner model
+agen model reasoning    # Set planner reasoning effort: low / medium / high / xhigh
 ```
 
-Provider catalogs are JSON files under `configs/jsons/providors/<name>.json`. Credentials (API keys, OAuth tokens) are stored in the OS keychain under service `agenvoy`, never in plain JSON.
+Credentials (API keys, OAuth tokens) are stored in the OS keychain under service `agenvoy`, never in plain JSON.
 
 ## Planner model
 
-The planner LLM decides which worker model handles each task. Configure it via:
+The planner LLM decides which worker model handles each task. It is invoked through `SelectAgent()` before `Execute()` enters its iteration loop, receiving the user input plus a hint about any matched skill.
 
-```bash
-agen planner       # Choose the planner model
-agen reasoning     # Set planner reasoning effort: low / medium / high / xhigh
-```
-
-The planner is invoked through `SelectAgent()` before `Execute()` enters its iteration loop. It receives the user input plus a hint about any matched skill.
+Configure via `agen model planner` (model selection) and `agen model reasoning` (reasoning effort).
 
 ## Streaming
 
@@ -68,4 +65,4 @@ Use the `compat` provider type and point at any endpoint that accepts the OpenAI
 }
 ```
 
-Save under `configs/jsons/providors/compat.json` (or merge into the existing entries) and re-run `agen add` to pick up the new model.
+Run `agen model add` and pick the `compat` type to walk through the interactive setup; new models become available on next agent invocation.
