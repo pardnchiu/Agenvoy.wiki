@@ -16,28 +16,25 @@ Agenvoy 透過統一的 `Agent.Send()` 介面支援 7 家 LLM provider。
 | Nvidia NIM | `nvidia` | Llama、Mistral 等 hosted 開源模型 |
 | Compat | `compat` | 任何 OpenAI 相容格式的自訂 endpoint |
 
-> **`providors/` 拼寫** —— 是慣例非錯字，請勿「修正」。Provider JSON 定義在 `configs/jsons/providors/`。
+> **`providors/` 拼寫** —— 是慣例非錯字，請勿「修正」。Provider JSON 目錄在 `configs/jsons/providors/`，現有 6 份靜態 catalog（`claude.json`、`openai.json`、`codex.json`、`gemini.json`、`copilot.json`、`nvidia.json`）；`compat` 由使用者輸入動態建構。
 
 ## Provider 配置
 
 ```bash
-agen add        # 互動式新增 provider／model
-agen remove     # 互動式移除 provider／model
-agen list       # 列出已註冊 model
+agen model add          # 互動式新增 provider／model
+agen model remove       # 互動式移除 provider／model
+agen model list         # 列出已註冊 model
+agen model planner      # 選 planner model
+agen model reasoning    # 設 planner 推理層級：low / medium / high / xhigh
 ```
 
-Provider 目錄是 `configs/jsons/providors/<name>.json` 下的 JSON 檔。憑證（API key、OAuth token）放 OS keychain（service `agenvoy`），絕不寫進 JSON。
+憑證（API key、OAuth token）放 OS keychain（service `agenvoy`），絕不寫進 JSON。
 
 ## Planner Model
 
-Planner LLM 決定每個任務派分給哪個 worker model。設定：
+Planner LLM 決定每個任務派分給哪個 worker model。`Execute()` 進入迭代迴圈前由 `SelectAgent()` 呼叫 planner，輸入是 user message + skill 命中提示。
 
-```bash
-agen planner       # 選 planner model
-agen reasoning     # 設 planner 推理層級：low / medium / high / xhigh
-```
-
-`Execute()` 進入迭代迴圈前由 `SelectAgent()` 呼叫 planner，輸入是 user message + skill 命中提示。
+設定：`agen model planner`（選 model）與 `agen model reasoning`（reasoning effort）。
 
 ## 串流
 
@@ -68,4 +65,4 @@ agen reasoning     # 設 planner 推理層級：low / medium / high / xhigh
 }
 ```
 
-存至 `configs/jsons/providors/compat.json`（或合併進既有 entries），重跑 `agen add` 抓取新 model。
+跑 `agen model add` 選 `compat` 型別走互動式設定；新 model 在下次 agent 呼叫時可用。
