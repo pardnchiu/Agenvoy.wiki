@@ -8,7 +8,8 @@
 
 | Tool | Description |
 |---|---|
-| `read_file` | Read a file (text, PDF via `pdftotext`, CSV/TSV → JSON 2D array, image dispatch error to `read_image`) |
+| `read_file` | Read a file (text, PDF via `pdftotext`, PPTX slide-level, DOCX line-level, CSV/TSV → JSON 2D array, image extension errors back to `read_image`) |
+| `read_image` | Read an image as base64 + metadata for vision-capable models |
 | `write_file` | Create or fully overwrite a file |
 | `patch_file` | Precise string replacement (supports `replace_all`) |
 | `list_files` | List a directory's contents |
@@ -34,15 +35,16 @@
 |---|---|
 | `invoke_subagent` | In-process subagent (no HTTP); supports `name` / `session_id` / `model` / `system_prompt` / `exclude_tools` |
 | `invoke_external_agent` | One-shot external CLI (claude / codex / copilot / gemini); `readonly` flag controls write permission |
-| `cross_review_with_external_agents` | Chain four external CLIs through up to three review rounds (`MaxVerifyRounds=3`) |
+| `cross_review_with_external_agents` | Chain four external CLIs through up to three review rounds (`MaxVerifyRounds=3`, package const) |
 | `review_result` | Internal priority-model self-review |
-| `ask_user` | Free-text / single-select / multi-select prompts (gating depends on session prefix) |
+| `ask_user` | Free-text / single-select / multi-select / `secret` masked input prompts; routes through `pending` registry when active, else falls back to stdin (CLI) or non-interactive guidance |
+| `store_secret` | Captures a value via masked input and writes directly to keychain — **the value never enters the LLM context, history, or logs** |
 
 ### Memory
 
 | Tool | Description |
 |---|---|
-| `search_conversation_history` | Keyword + semantic dual-track over the current session's history |
+| `search_conversation_history` | Keyword + semantic dual-track search over the current session's history |
 | `remember_error` | Record a tool error with resolution / strategy |
 | `search_error_memory` | Cross-session semantic search over error memory |
 | `read_error_memory` | Read a specific error entry by key |
@@ -59,7 +61,7 @@
 
 | Tool | Description |
 |---|---|
-| `run_command` | Execute a system command (argv-only schema, sandbox-wrapped via `go-pkg/sandbox`) |
+| `run_command` | Execute a system command (argv-only schema, sandbox-wrapped via `go-pkg/sandbox`); `cd` is special-cased and mutates `Executor.WorkDir` directly without going through the sandbox |
 
 ### Scheduler
 
@@ -68,6 +70,8 @@
 | `add_task` / `get_task` / `list_tasks` / `update_task` / `remove_task` | One-shot scheduled tasks |
 | `add_cron` / `get_cron` / `list_crons` / `update_cron` / `remove_cron` | Recurring cron tasks |
 | `read_script` / `update_script` | Read or update scheduled scripts |
+
+In TUI mode, `internal/tui/schedulerMonitor.go` watches the scheduler directory with fsnotify and hot-reloads tasks/crons whenever the JSON files change. Past-due tasks are auto-fired on startup or reload.
 
 ## Tool extension
 
@@ -83,13 +87,24 @@ extensions/scripts/my-tool/
 
 ### API tools (`api_*`)
 
-Drop a JSON file under `extensions/apis/<name>.json` describing a REST endpoint. It auto-registers as `api_<name>`.
+Drop a JSON file under `extensions/apis/<name>.json` describing a REST endpoint. It auto-registers as `api_<name>`. Each `api_<name>` has its own per-name 1 s rate limiter (`reserveAPISlot`).
 
 > **Confirm gate** — `api_*` tools are **not** prefix-exempt from confirmation. Users may define destructive endpoints (DELETE / POST writes), so `agen cli` confirms each call. Use `agen run` for batch auto-approval.
 
 ### MCP tools (`mcp__*`)
 
 Tools exposed by an MCP server are auto-registered as `mcp__<server>__<tool>`. See [MCP Integration](https://github.com/agenvoy/Agenvoy/wiki/MCP-Integration) for configuration. MCP tool output is capped at **1 MiB** per call to keep tool results within provider limits.
+
+## Tool design rules
+
+The four mandatory rules for adding or editing tools (enforced by `/tool-reviewer`):
+
+1. **Name is the only semantic carrier** — stub-tool first calls only see the name; description and params arrive on the second round
+2. **Description serves parameter-call correctness only** — no usage manuals, trigger conditions, or comparisons with other tools
+3. **English only** — Chinese only appears in user-facing handler return messages
+4. **Optional fields must declare a `default`** — handlers still defend against nil/missing
+
+Description length: a single verb-led sentence by default. Forbidden: trigger conditions ("Use when ..."), tool comparisons, downstream flow instructions, output schema details.
 
 ## Tool concurrency markers
 
@@ -98,4 +113,8 @@ Tools have two independent flags:
 - `ReadOnly` — exempts from confirm gate when `agen cli` is in use
 - `Concurrent` — opts into Pass 2 fan-out (parallel goroutine per call)
 
-Adding `Concurrent: true` requires both "no side effects" and "upstream allows parallelism". The current concurrent set is documented in [Core Concepts](Core-Concepts.md#three-pass-tool-concurrency).
+Adding `Concurrent: true` requires both "no side effects" and "upstream allows parallelism". The current concurrent set is documented in [Core Concepts](https://github.com/agenvoy/Agenvoy/wiki/Core-Concepts#three-pass-tool-concurrency).
+
+## Credential auto-heal
+
+`store_secret` is `AlwaysLoad: true` so the agent sees it on the first round. When a downstream tool returns a missing-key or invalid-credential error (`401` / `403` / `invalid api key` / `expired token`), the system prompt's `§10 Credential auto-heal` SOP directs the agent to call `store_secret` (which captures the new value through masked input — the value never reaches the LLM) and retry the original tool. Capped at two `store_secret` rounds per failing tool per turn.
