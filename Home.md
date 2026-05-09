@@ -9,14 +9,14 @@
 
 ## Highlights
 
-- **Seven LLM providers** — Claude, OpenAI, Codex, Gemini, GitHub Copilot, Nvidia NIM, Compat (custom OpenAI-compatible endpoints)
-- **Planner-based dispatch** — A planner LLM routes each task to the best-fit provider automatically
+- **Seven LLM providers** — Claude, OpenAI, Codex, Gemini, GitHub Copilot, Nvidia NIM, Compat (any OpenAI-compatible endpoint)
+- **Planner-based dispatch** — A planner LLM routes each task to the best-fit worker model
 - **Three-pass concurrent tool dispatch** — Read tools fan out concurrently; write tools stay serial for safety
-- **Multi-layer memory** — Rolling summary + 16-message full history + keyword/semantic dual search + cross-session error memory
-- **Skill system** — Loadable markdown skill packs, triggered by `/skill-name`
+- **Multi-layer memory** — Rolling summary + 16-message recent history + keyword/semantic dual search + cross-session error memory with 90-day TTL
+- **Skill system** — Loadable markdown skill packs, triggered by `/skill-name` or `activate_skill`
 - **OS sandbox** — Linux bubblewrap / macOS sandbox-exec; tools execute in isolation
-- **MCP client** — Connects to any MCP server; tools auto-inject into the runtime
-- **Interactive surfaces** — CLI, TUI, Discord, REST API
+- **MCP client** — stdio + HTTP/SSE; tools auto-inject as `mcp__<server>__<tool>`
+- **Interactive surfaces** — TUI (with co-work dashboard), CLI, Discord bot, REST API + SSE log stream
 
 ## Pages
 
@@ -33,3 +33,9 @@
 | [Security and Sandbox](https://github.com/agenvoy/Agenvoy/wiki/Security-and-Sandbox) | [安全與沙箱](https://github.com/agenvoy/Agenvoy/wiki/安全與沙箱) |
 | [CLI Reference](https://github.com/agenvoy/Agenvoy/wiki/CLI-Reference) | [命令列參考](https://github.com/agenvoy/Agenvoy/wiki/命令列參考) |
 | [Configuration](https://github.com/agenvoy/Agenvoy/wiki/Configuration) | [設定檔](https://github.com/agenvoy/Agenvoy/wiki/設定檔) |
+
+## Source
+
+- Repository: [pardnchiu/agenvoy](https://github.com/pardnchiu/agenvoy)
+- Architecture: [doc/architecture.md](https://github.com/pardnchiu/agenvoy/blob/main/doc/architecture.md)
+- Living spec: [CLAUDE.md](https://github.com/pardnchiu/agenvoy/blob/main/CLAUDE.md)
